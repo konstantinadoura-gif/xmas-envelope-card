@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Καλά Χριστούγεννα</title>
+<meta name="description" content="Χριστουγεννιάτικες ευχές">
+<meta name="theme-color" content="#4a0f1a">
+<meta property="og:title" content="Καλά Χριστούγεννα!">
+<meta property="og:description" content="Ανοίξτε τον φάκελο με τις ευχές μου">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%237d1626' stroke='%23c9a24f' stroke-width='3'/%3E%3Crect x='26' y='8' width='12' height='8' rx='2' fill='%23c9a24f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Commissioner:wght@300;400&family=Mynerve&family=Noto+Serif+Display:ital,wght@0,400;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="img/closed.webp" as="image">
+<link rel="preload" href="img/envelope.webp" as="image">
+<link rel="preload" href="img/seal.webp" as="image">
+<link rel="preload" href="img/paper-burgundy.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin></script>
+</head>
+<body class="lock">
+
+<!-- φόντο: μπορντό χαρτί, κρεμαστές μπάλες, χιόνι -->
+<div class="bg" aria-hidden="true">
+  <div class="bhang h1"><i></i><img src="img/bauble-burgundy.webp" alt=""></div>
+  <div class="bhang h2"><i></i><img src="img/bauble-gold.webp" alt=""></div>
+  <div class="bhang h3"><i></i><img src="img/bauble-ivory.webp" alt=""></div>
+</div>
+<div id="snow" aria-hidden="true"></div>
+
+<!-- ====================== INTRO: ο φάκελος ====================== -->
+<section id="intro" aria-label="Φάκελος με ευχές">
+  <div id="stage">
+    <div class="envp env-shadow"></div>
+    <div class="envp back"></div>
+    <div class="envp glow"></div>
+
+    <div id="icard" class="paper">
+      <div class="cframe"></div>
+    </div>
+
+    <div class="envp whole"></div>
+    <div class="envp flap bottom"><div class="face fr"></div><div class="face bk"></div></div>
+    <div class="envp flap left"><div class="face fr"></div><div class="face bk"></div></div>
+    <div class="envp flap right"><div class="face fr"></div><div class="face bk"></div></div>
+    <div class="envp flap top"><div class="face fr"></div><div class="face bk"></div></div>
+    <div class="envp closed"></div>
+    <div class="envp sealbox">
+      <button id="seal" type="button" aria-label="Ανοίξτε τον φάκελο">
+        <span class="seal-shadow"></span>
+        <img src="img/seal.webp" alt="">
+        <span class="shine"></span>
+      </button>
+    </div>
+    <div class="flash"></div>
+  </div>
+  <p id="hint"><span>Πατήστε τη σφραγίδα</span></p>
+</section>
+
+<!-- ====================== Η ΚΑΡΤΑ (κύλιση) ====================== -->
+<main id="main" aria-hidden="true">
+  <div class="card-wrap">
+    <article class="paper card" id="card">
+      <div class="cframe"></div>
+
+      <!-- 1. Καλά Χριστούγεννα -->
+      <section class="front">
+        <img class="santa" src="img/santa-recline.webp" alt="">
+        <h1 class="greet"></h1>
+        <div class="divider"><i></i><b></b><i></i></div>
+        <p class="sal"></p>
+        <button class="cue" type="button" data-go="s-letter"><span>Κυλήστε</span><i></i></button>
+      </section>
+
+      <!-- 2. Το γράμμα (λέξη-λέξη) -->
+      <section class="sec letter" id="s-letter"></section>
+
+      <!-- 3. Τσούγκρισμα -->
+      <div class="toast rv" aria-hidden="true">
+        <img class="coupe" src="img/coupe.webp" alt="">
+        <img class="goblet" src="img/goblet.webp" alt="">
+        <span class="spark"></span>
+      </div>
+
+      <!-- 4. Κλείσιμο + υπογραφή -->
+      <section class="sec closing" id="s-close">
+        <p class="close wl"></p>
+        <div class="sigwrap">
+          <div class="sig"></div>
+          <svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M12 18 C 70 30, 120 4, 170 16 S 250 26, 288 8"/></svg>
+          <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.2C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg>
+        </div>
+        <img class="bells" src="img/bells.webp" alt="">
+        <button class="replay" type="button">Ξαναδείτε το άνοιγμα</button>
+      </section>
+
+      <img class="peek" src="img/santa-peek.webp" alt="">
+    </article>
+  </div>
+</main>
+
+<div class="ui">
+  <button id="mute" type="button" aria-label="Ήχος">♪</button>
+</div>
+
+<audio id="music" src="audio/music.m4a" preload="auto"></audio>
+<noscript><p class="nojs">Για να δείτε την κάρτα, ενεργοποιήστε τη JavaScript.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
