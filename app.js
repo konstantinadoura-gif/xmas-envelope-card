@@ -60,20 +60,40 @@ function applyTexts() {
   words($('.close'), CONFIG.closing);
   $('.sig').textContent = CONFIG.signature;
 }
-// λέξη-λέξη όταν η παράγραφος φανεί στην οθόνη (με μικρή παύση μετά από τελεία/κόμμα)
-function reveal(el, then) {
-  let t = 0;
-  $$('.w', el).forEach(w => {
-    w.style.transitionDelay = t.toFixed(2) + 's'; w.classList.add('on');
-    t += 0.13 + (/[.!;]$/.test(w.textContent) ? 0.35 : /[,·]$/.test(w.textContent) ? 0.15 : 0);
+/* ---------------- ΣΕΙΡΑ: λέξη-λέξη, η μία μετά την άλλη ----------------
+   Ένα ρολόι (rAF) προχωρά μόνο όταν η σελίδα φαίνεται. Κάθε βήμα περιμένει το προηγούμενο,
+   και αν η επόμενη λέξη είναι κάτω από την οθόνη, περιμένει μέχρι ο επισκέπτης να κυλήσει. */
+const STEPS = [];
+function buildSteps() {
+  const wordStep = w => ({ el: w, wait: 0.15 + (/[.!;]$/.test(w.textContent) ? 0.45 : /[,·]$/.test(w.textContent) ? 0.2 : 0), run: () => w.classList.add('on') });
+  $$('#s-letter .wl').forEach((p, i, a) => {
+    $$('.w', p).forEach(w => STEPS.push(wordStep(w)));
+    STEPS[STEPS.length - 1].wait += 0.6;                       // παύση ανάμεσα στις παραγράφους
   });
-  if (then) setTimeout(then, t * 1000 + 300);
+  STEPS.push({ el: $('.toast'), wait: 2.6, run: () => $('.toast').classList.add('in') });
+  STEPS.push({ el: $('.close'), wait: 0, run: () => $('#s-close').classList.add('in') });
+  $$('.close .w').forEach(w => STEPS.push(wordStep(w)));
+  STEPS.push({ el: $('.sigwrap'), wait: 4.2, run: () => $('.sigwrap').classList.add('on') });
+  STEPS.push({ el: $('.replay'), wait: 0, run: () => $('.peek').classList.add('in') });
+}
+let seqOn = false, seqI = 0, seqWait = 0, seqLast = 0;
+function startSequence() { seqOn = true; seqLast = performance.now(); requestAnimationFrame(seqTick); }
+function seqTick(now) {
+  const dt = Math.min(0.1, (now - seqLast) / 1000); seqLast = now;
+  if (!document.hidden && !document.body.classList.contains('paused')) {
+    seqWait -= dt;
+    if (seqWait <= 0 && seqI < STEPS.length) {
+      const st = STEPS[seqI], r = st.el.getBoundingClientRect();
+      if (r.top < innerHeight * 0.9) { st.run(); seqWait = st.wait; seqI++; }   // αλλιώς περιμένει την κύλιση
+    }
+  }
+  if (seqI < STEPS.length) requestAnimationFrame(seqTick);
 }
 
 /* ---------------- χιόνι ---------------- */
 function snow() {
   if (RM) return;
-  const n = S.vw < 700 ? 14 : 22;
+  const n = S.vw < 700 ? 10 : 18;
   for (let i = 0; i < n; i++) {
     const p = document.createElement('div'), front = i % 4 === 0;
     p.className = 'flake' + (front ? ' front' : '');
@@ -89,8 +109,15 @@ function startMusic() {
   music.currentTime = 0; music.volume = 0;
   music.play().then(() => gsap.to(music, { volume: 0.85, duration: 2.5 })).catch(() => {});
 }
-function onHide() { if (!music.paused && !music.ended) { music.pause(); pausedByHide = true; } }
-function onShow() { if (pausedByHide) { pausedByHide = false; music.play().catch(() => {}); } }
+// όταν ο επισκέπτης φεύγει από τη σελίδα: σταματούν μουσική, κινήσεις και λέξεις· συνεχίζουν όταν γυρίσει
+function onHide() {
+  document.body.classList.add('paused'); gsap.globalTimeline.pause();
+  if (!music.paused && !music.ended) { music.pause(); pausedByHide = true; }
+}
+function onShow() {
+  document.body.classList.remove('paused'); gsap.globalTimeline.resume(); seqLast = performance.now();
+  if (pausedByHide) { pausedByHide = false; music.play().catch(() => {}); }
+}
 document.addEventListener('visibilitychange', () => (document.hidden ? onHide() : onShow()));
 window.addEventListener('pagehide', onHide);
 window.addEventListener('pageshow', () => { if (!document.hidden) onShow(); });
@@ -172,26 +199,16 @@ function handoff() {
     onComplete: () => {
       card.classList.remove('grow'); gsap.set(card, { clearProps: 'height' });
       document.body.classList.remove('lock');
-      requestAnimationFrame(observe);
+      requestAnimationFrame(startSequence);
     },
   });
-}
-
-/* ---------------- εμφάνιση στην κύλιση ---------------- */
-function observe() {
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    const el = e.target; io.unobserve(el); el.classList.add('in');
-    if (el.classList.contains('wl')) reveal(el);
-    if (el.id === 's-close') reveal($('.close', el), () => { $('.sigwrap').classList.add('on'); setTimeout(() => $('.peek').classList.add('in'), 3800); });
-  }), { threshold: 0.3 });
-  $$('.wl, .rv, #s-close').forEach(el => io.observe(el));
 }
 
 /* ---------------- εκκίνηση ---------------- */
 function init() {
   sizes();
   applyTexts();
+  buildSteps();
   snow();
   intro();
   $('[data-go]').addEventListener('click', e => {

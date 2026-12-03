@@ -35,7 +35,7 @@ button { font: inherit; color: inherit; }
     radial-gradient(ellipse 60% 50% at 50% 42%, rgba(255,200,150,.18), rgba(255,200,150,0) 75%),
     radial-gradient(ellipse 90% 80% at 50% 50%, rgba(20,4,8,0) 55%, rgba(20,4,8,.4));
 }
-.bhang { position: absolute; top: 0; z-index: 1; transform-origin: 50% 0; animation: swing 3.6s ease-in-out infinite alternate; }
+.bhang { position: absolute; top: 0; z-index: 1; transform-origin: 50% 0; will-change: transform; animation: swing 3.6s ease-in-out infinite alternate; }
 .bhang i { display: block; width: 1.5px; margin: 0 auto; background: linear-gradient(#e7cf96, #b8924f); }
 .bhang img { width: 100%; filter: drop-shadow(0 8px 12px rgba(20,3,8,.45)); }
 .bhang.h1 { left: 4vw; width: min(15vw, 110px); animation-duration: 3.9s; }
@@ -180,7 +180,7 @@ button { font: inherit; color: inherit; }
 }
 .front > * { opacity: 0; }
 .santa { width: 62%; margin: 0 auto 6px; filter: drop-shadow(0 5px 8px rgba(110,40,40,.18)); }
-.on-main .santa { animation: float 4.5s ease-in-out infinite alternate; }
+.on-main .santa { will-change: transform; animation: float 4.5s ease-in-out infinite alternate; }
 @keyframes float { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-6px) rotate(1.5deg); } }
 .greet {
   margin: 0; font-family: 'Noto Serif Display', Georgia, serif; font-style: italic; font-weight: 300;
@@ -211,9 +211,9 @@ button { font: inherit; color: inherit; }
 .letter p:first-letter { font-family: 'Noto Serif Display', serif; font-size: 1.6em; color: var(--wine); line-height: 1; }
 
 /* κάθε λέξη εμφανίζεται μόνη της */
-.w { display: inline-block; opacity: 0; transform: translateY(.35em); filter: blur(3px);
-  transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1), filter .7s ease; }
-.w.on { opacity: 1; transform: none; filter: none; }
+.w { display: inline-block; opacity: 0; transform: translateY(.3em);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.w.on { opacity: 1; transform: none; }
 
 /* τσούγκρισμα */
 .toast { position: relative; z-index: 1; height: calc(var(--cw) * 0.42); margin: 0 auto 6px; width: 60%; }
@@ -246,7 +246,7 @@ button { font: inherit; color: inherit; }
   background: linear-gradient(100deg, #8a6428 0%, #c79a4e 35%, #9b7333 55%, #d7b06a 75%, #8a6428 100%); background-size: 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   clip-path: inset(-20% 100% -20% 0); transition: clip-path 2.4s cubic-bezier(.45,.05,.4,1); }
-.sigwrap.on .sig { clip-path: inset(-20% -5% -20% 0); animation: sheen 4.5s 2.6s ease-in-out infinite; }
+.sigwrap.on .sig { clip-path: inset(-20% -5% -20% 0); animation: sheen 3s 2.6s ease-in-out 1; }
 @keyframes sheen { 0%,100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 .sigwrap svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26px; overflow: visible; }
 .sigwrap path { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 420; transition: stroke-dashoffset 1.6s 2.1s ease-out; }
@@ -257,7 +257,7 @@ button { font: inherit; color: inherit; }
 .sigwrap.on .heart { opacity: 1; transform: scale(1); animation: beat 1.8s 4.4s ease-in-out infinite; }
 @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
 .bells { width: 26%; margin: 14px auto 0; transform-origin: 50% 10%; opacity: 0; transition: opacity 1s 4s; }
-.closing.in .bells { opacity: 1; animation: ring 5s 4.6s ease-in-out infinite; }
+.closing.in .bells { opacity: 1; will-change: transform; animation: ring 5s 4.6s ease-in-out infinite; }
 @keyframes ring { 0%,62%,100% { transform: rotate(0); } 66% { transform: rotate(9deg); } 70% { transform: rotate(-8deg); } 74% { transform: rotate(6deg); } 78% { transform: rotate(-4deg); } 82% { transform: rotate(2deg); } }
 .replay {
   display: block; margin: 22px auto 0; border: 0; background: none; cursor: pointer; font-family: 'Cinzel', serif; font-size: 10.5px;
@@ -279,6 +279,9 @@ button { font: inherit; color: inherit; }
   font-size: 16px; color: #e7cf96; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .nojs { position: fixed; inset: auto 0 40%; text-align: center; z-index: 30; color: #fff; }
+
+/* όταν ο επισκέπτης φεύγει από τη σελίδα, όλα σταματούν */
+body.paused *, body.paused *::before, body.paused *::after { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .flake, .bhang, .hang, .santa, .bells { animation: none !important; }
