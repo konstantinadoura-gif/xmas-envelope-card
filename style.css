@@ -138,7 +138,8 @@ button { font: inherit; color: inherit; }
 /* ---------------- η κάρτα (κοινό σχήμα intro + κύρια) ---------------- */
 .paper {
   background:
-    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+    /* σταθερό μέγεθος σε px (όχι % του ύψους): η λάμψη δεν «τεντώνει» όσο μακραίνει η κάρτα */
+    radial-gradient(calc(var(--cw) * .8) calc(var(--fh) * .4) at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
     #f6ead2 url(img/paper-ivory.webp) center top / 100% auto repeat-y;
   border-radius: var(--arch-x) var(--arch-x) 16px 16px / var(--arch-y) var(--arch-y) 16px 16px;
   box-shadow: 0 22px 60px rgba(var(--shrgb),.45), 0 3px 10px rgba(var(--shrgb),.25);

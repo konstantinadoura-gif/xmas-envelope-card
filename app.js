@@ -195,7 +195,7 @@ function handoff() {
   const reach = Math.max(S.fh, S.vh - S.top + 80);
   gsap.set(card, { height: S.fh });
   gsap.to(card, {
-    height: reach, duration: 1.3, delay: 1.9, ease: 'power2.inOut',
+    height: reach, duration: 1.3, delay: 1.9, ease: 'power2.inOut', snap: { height: 1 },   // ακέραια pixel → δεν τρέμει η κάτω άκρη
     onComplete: () => {
       card.classList.remove('grow'); gsap.set(card, { clearProps: 'height' });
       document.body.classList.remove('lock');
