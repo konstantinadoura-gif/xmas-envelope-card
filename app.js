@@ -185,23 +185,26 @@ function open() {
 /* ---------------- η κάρτα γίνεται η κύρια σελίδα ---------------- */
 function handoff() {
   const main = $('#main'), card = $('#card');
-  card.classList.add('grow');
   main.classList.add('show'); main.removeAttribute('aria-hidden');
   document.body.classList.add('on-main');
   $('#intro').style.display = 'none';
   $('.ui').classList.add('show');
   gsap.fromTo('.front > *', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.22, ease: 'power2.out' });
   gsap.fromTo('.front .santa', { x: -40, rotation: -8 }, { x: 0, rotation: 0, duration: 1.8, ease: 'back.out(1.4)' });
-  const reach = Math.max(S.fh, S.vh - S.top + 80);
-  gsap.set(card, { height: S.fh });
-  gsap.to(card, {
-    height: reach, duration: 1.3, delay: 1.9, ease: 'power2.inOut', snap: { height: 1 },   // ακέραια pixel → δεν τρέμει η κάτω άκρη
-    onComplete: () => {
-      card.classList.remove('grow'); gsap.set(card, { clearProps: 'height' });
-      document.body.classList.remove('lock');
-      requestAnimationFrame(startSequence);
-    },
+  // Η κάρτα παίρνει ΑΜΕΣΩΣ όλο της το μήκος (καμία αλλαγή ύψους = κανένα τρέμουλο στο κινητό)·
+  // μια ελαφριά «μάσκα» (clip-path) την ξεδιπλώνει προς τα κάτω, και η κύλιση ξεκλειδώνει αμέσως.
+  const cut = Math.max(0, card.offsetHeight - S.fh), side = '-80px';
+  const done = () => { card.style.transition = ''; card.style.clipPath = ''; card.style.webkitClipPath = ''; };
+  card.style.clipPath = card.style.webkitClipPath = `inset(${side} ${side} ${cut}px ${side})`;
+  card.getBoundingClientRect();                                     // εφαρμόζει την αρχική μάσκα
+  requestAnimationFrame(() => {
+    card.style.transition = 'clip-path 1.4s cubic-bezier(.4,0,.2,1) .9s, -webkit-clip-path 1.4s cubic-bezier(.4,0,.2,1) .9s';
+    card.style.clipPath = card.style.webkitClipPath = `inset(${side} ${side} ${side} ${side})`;
   });
+  card.addEventListener('transitionend', done, { once: true });
+  ['touchstart', 'wheel'].forEach(ev => addEventListener(ev, done, { once: true, passive: true }));   // αν κυλήσει νωρίς, η μάσκα φεύγει
+  document.body.classList.remove('lock');
+  requestAnimationFrame(startSequence);
 }
 
 /* ---------------- εκκίνηση ---------------- */
